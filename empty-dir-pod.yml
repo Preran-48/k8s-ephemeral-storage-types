@@ -1,0 +1,45 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: emptydir-pod
+spec:
+  containers:
+  - name: app
+    image: nginx
+    volumeMounts:
+    - mountPath: /usr/share/nginx/html
+      name: temp-storage
+
+  volumes:
+  - name: temp-storage
+    emptyDir: {}
+
+# 1. Apply pod
+#     kubectl apply -f empty-dir-pod.yml
+# 2. Get inside pod
+#       kubectl exec -it emptydir-pod -- /bin/bash
+# 3. Modify HTML
+#       echo "EMPTYDIR TEST" > /usr/share/nginx/html/index.html
+# 4. Kill container process
+#       kill 1
+#    Container restarts automatically.
+
+# 5. Check pod status
+#     kubectl get pods
+
+#     Wait until Running.
+
+# 6. Verify data still exists
+#       kubectl exec -it emptydir-pod -- cat /usr/share/nginx/html/index.html
+
+# Output:
+
+#     EMPTYDIR TEST
+
+# So container restarted, but data remained because emptyDir belongs to Pod lifecycle, not container lifecycle.
+
+# But if you delete pod:
+
+# kubectl delete pod emptydir-pod
+
+# Then recreate it, data will be gone.
