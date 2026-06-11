@@ -1,0 +1,79 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hostpath-pod
+spec:
+  containers:
+  - name: nginx-cont
+    image: nginx
+    volumeMounts:
+    - name: host-volume
+      mountPath: /usr/share/nginx/html
+
+  volumes:
+  - name: host-volume
+    hostPath:
+      path: /data
+      type: DirectoryOrCreate
+
+# DirectoryOrCreate:
+#   Creates /data automatically on node if not present
+
+# 2. Apply YAML
+#       kubectl apply -f hostPath-pod.yml
+# 3. Verify Pod
+#       kubectl get pods
+# 4. Get Inside Pod
+#       kubectl exec -it hostpath-pod -- /bin/bash
+# 5. Create HTML File
+#       echo "HOSTPATH STORAGE" > /usr/share/nginx/html/index.html
+# Check:
+#    cat /usr/share/nginx/html/index.html
+# Exit:
+#   exit
+# 6. Access Application
+#   Port forward:
+#    kubectl port-forward pod/hostpath-pod 8082:80
+# Open:
+#    http://localhost:8080
+# Output:
+#    HOSTPATH STORAGE
+# 7. Delete Pod
+#    kubectl delete pod hostpath-pod
+# 8. Recreate Pod
+#     kubectl apply -f hostPath-pod.yml
+# 9. Verify Data Still Exists
+#    kubectl exec -it hostpath-pod -- cat /usr/share/nginx/html/index.html
+# Output:
+#   HOSTPATH STORAGE
+# ---------------------------------
+# Why?
+#   Because data is stored on node filesystem:
+#   /data/index.html
+#   not inside container filesystem.
+# ------------------------------------
+# Important Interview Points
+# ------------------------------------
+# Feature	hostPath
+
+# Storage location	Worker node
+# Survives container restart	
+# Survives pod delete
+# Shared between pods on same node
+# Production recommended	--> Mostly No
+# Works across nodes	--> No
+# ------------------------------------
+# Disadvantages
+
+# Node dependent
+# If pod moves to another node, data unavailable
+# Security risk
+# Pod can access host machine filesystem
+# Not scalable for production
+# -----------------------------------------
+# Real usage:
+
+# Single-node clusters
+# Minikube
+# Docker Desktop Kubernetes
+# Testing environments
